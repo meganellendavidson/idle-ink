@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Idle Ink</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="toolbar" aria-label="Drawing controls">
+    <div class="control color-control" id="color-control">
+      <button
+        type="button"
+        class="color-button"
+        id="color-button"
+        aria-haspopup="dialog"
+        aria-expanded="false"
+        aria-controls="color-popover"
+      >
+        <span>Color</span>
+        <span class="color-swatch" aria-hidden="true"></span>
+      </button>
+      <div class="color-popover" id="color-popover" role="dialog" aria-label="Pen color picker" hidden>
+        <div class="color-grid" aria-label="Preset colors">
+          <button type="button" class="color-option" data-color="#a8a800" style="--option-color: var(--text);">Accent green</button>
+          <button type="button" class="color-option" data-color="#e9c0dd" style="--option-color: var(--button-hover);">Accent pink</button>
+          <button type="button" class="color-option" data-color="#d1e2fc" style="--option-color: #d1e2fc;">Blue</button>
+          <button type="button" class="color-option" data-color="#f08c00" style="--option-color: #f08c00;">Orange</button>
+          <button type="button" class="color-option" data-color="#feeca0" style="--option-color: #feeca0;">Yellow</button>
+          <button type="button" class="color-option" data-color="#2f9e44" style="--option-color: #2f9e44;">Green</button>
+          <button type="button" class="color-option" data-color="#00a8a8" style="--option-color: #00a8a8;">Teal</button>
+          <button type="button" class="color-option" data-color="#1971c2" style="--option-color: #1971c2;">Blue</button>
+          <button type="button" class="color-option" data-color="#7a1f2a" style="--option-color: #7a1f2a;">Maroon</button>
+          <button type="button" class="color-option" data-color="#463335" style="--option-color: #463335;">Brown</button>
+          <button type="button" class="color-option" data-color="#111111" style="--option-color: #111111;">Black</button>
+          <button type="button" class="color-option" data-color="#ffffff" style="--option-color: #ffffff;">White</button>
+        </div>
+        <label class="hex-control" for="hex-color">
+          Hex
+          <input id="hex-color" type="text" value="#a8a800" maxlength="7" spellcheck="false">
+        </label>
+      </div>
+    </div>
+
+    <label class="control" for="pen-size">
+      Size
+      <input id="pen-size" type="range" min="1" max="60" value="3">
+      <span class="size-value" id="size-value">3</span>
+    </label>
+
+    <div class="toolbar-actions">
+      <div class="mode-control" id="mode-control">
+        <button
+          type="button"
+          class="mode-button"
+          id="mode-button"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          aria-controls="mode-menu"
+        >
+          Pen
+        </button>
+        <div class="mode-menu" id="mode-menu" role="menu" hidden>
+          <button type="button" data-brush-mode="line" role="menuitemradio" aria-checked="true">Pen</button>
+          <button type="button" data-brush-mode="dots" role="menuitemradio" aria-checked="false">Dot</button>
+          <button type="button" data-brush-mode="snap" role="menuitemradio" aria-checked="false" disabled>Snap</button>
+          <button type="button" data-brush-mode="text" role="menuitemradio" aria-checked="false">Text</button>
+        </div>
+      </div>
+
+      <div class="clear-control" id="clear-control">
+        <button
+          type="button"
+          id="clear-button"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          aria-controls="clear-menu"
+        >
+          Clear
+        </button>
+        <div class="clear-menu" id="clear-menu" role="menu" hidden>
+          <button type="button" id="clear-drawing-button" role="menuitem">Drawing</button>
+          <button type="button" id="clear-all-button" role="menuitem">Everything</button>
+        </div>
+      </div>
+
+      <button type="button" class="icon-button" id="save-button" aria-label="Download drawing" title="Download drawing">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3v12"></path>
+          <path d="M7 10l5 5 5-5"></path>
+          <path d="M5 21h14"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <canvas id="drawing-board" aria-label="Blank drawing canvas"></canvas>
+  <div class="image-controls-layer" id="image-controls-layer" aria-label="Image controls"></div>
+  <textarea id="text-editor" class="text-editor" rows="1" wrap="off" spellcheck="false" hidden></textarea>
+  <label class="grid-toggle" for="grid-toggle">
+    <input id="grid-toggle" type="checkbox">
+    <span class="grid-toggle-switch" aria-hidden="true"></span>
+    <span>Grid</span>
+  </label>
+  <div class="corner-actions" aria-label="Canvas imports">
+    <button type="button" class="import-toggle" id="import-button" aria-label="Import image" title="Import image">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+        <circle cx="8" cy="10" r="1.5"></circle>
+        <path d="M21 16l-5-5L5 19"></path>
+      </svg>
+    </button>
+    <input id="image-upload" class="image-upload-input" type="file" accept="image/*" multiple>
+    <button
+      type="button"
+      class="map-toggle"
+      id="map-toggle"
+      aria-label="Add map"
+      aria-haspopup="dialog"
+      aria-expanded="false"
+      aria-controls="map-panel"
+      title="Add map"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M9 18l-6 3V6l6-3 6 3 6-3v15l-6 3-6-3z"></path>
+        <path d="M9 3v15"></path>
+        <path d="M15 6v15"></path>
+      </svg>
+    </button>
+  </div>
+  <section class="map-panel" id="map-panel" role="dialog" aria-label="Map selector" hidden>
+    <div class="map-style-options" aria-label="Map style">
+      <button type="button" data-map-style="street" aria-pressed="true">OSM</button>
+      <button type="button" data-map-style="mono" aria-pressed="false">B/W</button>
+      <button type="button" data-map-style="satellite" aria-pressed="false">Satellite</button>
+    </div>
+    <form class="map-search" id="map-search-form">
+      <input
+        id="map-search-input"
+        type="search"
+        placeholder="Search address"
+        autocomplete="street-address"
+        aria-controls="map-search-results"
+        aria-expanded="false"
+      >
+      <button type="submit">Search</button>
+    </form>
+    <div class="map-search-results" id="map-search-results" role="listbox" hidden></div>
+    <div class="map-preview" id="map-preview">
+      <canvas id="map-preview-canvas" aria-label="Map preview"></canvas>
+      <div class="map-zoom-controls" aria-label="Map zoom">
+        <button type="button" id="map-zoom-in" aria-label="Zoom in">+</button>
+        <button type="button" id="map-zoom-out" aria-label="Zoom out">-</button>
+      </div>
+      <div class="map-status" id="map-status" aria-live="polite"></div>
+    </div>
+    <div class="map-panel-actions">
+      <button type="button" id="map-add-button">Add map</button>
+      <button type="button" id="map-close-button">Close</button>
+    </div>
+  </section>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
